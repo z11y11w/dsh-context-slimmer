@@ -1,6 +1,8 @@
 # dsh-context-slimmer
 
-> **1.1.0**：三级配置（全局 / 工作区 / 窗口），窗口级选择落盘、重启后保留。已在真实 DSH 0.2.2-rc.3 环境验证。
+[![dsh.so install](https://cdn.dsh.so/badge/install/dsh-context-slimmer@0.2.2-rc.3.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge-install) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-context-slimmer.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge)
+
+> **1.1.1**：三级配置（全局 / 工作区 / 窗口），窗口级选择落盘、重启后保留。已在真实 DSH 0.2.2-rc.3 环境验证。
 
 你的 DSH 主代理每轮对话都要把手上几十个工具的说明书重新发一遍给模型——哪怕这一轮根本用不到浏览器、用不到任务看板。
 
