@@ -46,11 +46,11 @@ function makeWorld(options = {}) {
   const toolDef = (name) => ({ name, description: name, parameters: { type: 'object', properties: {} } })
   const toolsList = options.tools ?? GLOBAL_TOOLS
 
+  const listFor = (scope) => toolsList.map(toolDef)
+
   const tools = {
-    definitions(scope) {
-      if (scope === undefined) return toolsList.map(toolDef)
-      return toolsList.map(toolDef)
-    },
+    // 0.3.0 起 `definitions()` 改名为 `getAll()`；legacyLister 模拟 0.2.x 的形状。
+    ...(options.legacyLister === true ? { definitions: listFor } : { getAll: listFor }),
     restrict(filter) {
       const rec = { filter, disposed: false }
       restrictions.push(rec)
@@ -253,6 +253,14 @@ await scenario('disposed 撤限制', { groups: [BROWSER_GROUP] }, async (world) 
   check('先有 restriction', world.restrictions.length === 1)
   await world.ctx.__emit('agent/disposed', { agent })
   check('disposed 后撤销', world.restrictions[0]?.disposed === true)
+})
+
+// ── 11. 0.2.x 的 definitions() 也兼容 ─────────────────────────────────────
+await scenario('0.2.x 的 definitions() 兼容', { legacyLister: true, groups: [BROWSER_GROUP] }, async (world) => {
+  const agent = makeAgent('legacy-1', { tools: world.tools })
+  await world.ctx.__emit('agent/created', { agent })
+  check('产生了 restriction', world.restrictions.length > 0, `count=${world.restrictions.length}`)
+  check('浏览器工具被收起', denyOf(world.restrictions).includes('dsh_browser_open'), sorted(denyOf(world.restrictions)))
 })
 
 // ── 收尾 ─────────────────────────────────────────────────────────────────

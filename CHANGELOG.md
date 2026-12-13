@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — 2026-12-13
+
+- **适配 DSH 0.3.0**：`ctx.tools.definitions()` 在新版本里改名为 `ctx.tools.getAll()`。旧调用会抛错，被 `install()` 的 try/catch 捕获后静默跳过——结果是插件加载正常、`tool_groups` 能调，但**没有任何会话被管理**，全局 `close` 全部失效。
+- 现在优先用 `getAll()`，回退到 `definitions()`，0.2.x 与 0.3.x 都能工作。
+- 自测覆盖两条路径（mock 分别模拟 0.3.0 的 `getAll` 与 0.2.x 的 `definitions`）。
+
 ## 1.1.1 — 2026-11-17
 
 - README 加了 dsh.so 徽章（安装验证等级 + 风险评级）。

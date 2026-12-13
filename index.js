@@ -150,6 +150,18 @@ function readConfig(raw) {
   }
 }
 
+/** DSH 0.3.0 把 `definitions()` 改名为 `getAll()`；两个版本的调用方都兼容。 */
+function hasToolLister(tools) {
+  return typeof tools?.getAll === 'function' || typeof tools?.definitions === 'function'
+}
+
+/** 读当前可见的工具定义：0.2.x 的 `definitions()` 与 0.3.x 的 `getAll()` 语义一致。 */
+function toolDefinitions(tools, scope) {
+  if (typeof tools?.getAll === 'function') return tools.getAll(scope)
+  if (typeof tools?.definitions === 'function') return tools.definitions(scope)
+  return undefined
+}
+
 /** 工具定义列表 → 名字数组。 */
 function namesOf(definitions) {
   const out = []
@@ -298,7 +310,7 @@ export function apply(ctx, config) {
 
   /** 把配置里的组解析成具体工具名（只匹配全局层，排除控制工具）。 */
   function resolveGroups(tools) {
-    const candidates = namesOf(tools.definitions()).filter(n => n !== CONTROL_TOOL)
+    const candidates = namesOf(toolDefinitions(tools)).filter(n => n !== CONTROL_TOOL)
     return {
       allToolNames: candidates,
       groups: cfg.groups.map(group => ({
@@ -355,8 +367,22 @@ export function apply(ctx, config) {
     busy.add(agent)
     try {
       const tools = agent.ctx?.tools
-      if (!tools || typeof tools.restrict !== 'function' || typeof tools.definitions !== 'function') {
-        warn(`${agent.id}: agent.ctx.tools 不可用，跳过`)
+      if (!tools || typeof tools.restrict !== 'function' || !hasToolLister(tools)) {
+        // 把缺的技能和现有方法名打出来：DSH 改 API 时这里会静默跳过所有会话，
+        // 只报一句"不可用"的话下次排查要多花几轮。
+        const missing = []
+        if (!tools) missing.push('tools 本身')
+        else {
+          if (typeof tools.restrict !== 'function') missing.push('restrict')
+          if (!hasToolLister(tools)) missing.push('getAll/definitions')
+        }
+        const available = tools
+          ? Object.getOwnPropertyNames(Object.getPrototypeOf(tools))
+            .filter(key => typeof tools[key] === 'function')
+            .slice(0, 40)
+            .join(', ')
+          : '无'
+        warn(`${agent.id}: agent.ctx.tools 不可用（缺 ${missing.join(' + ')}；现有方法：${available}），跳过`)
         return
       }
 
