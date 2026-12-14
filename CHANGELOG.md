@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 — 2026-12-15
+
+- **修复：工具晚注册后分组不重算**。slimmer 在会话建立/插件加载时按当时的工具表解析分组；如果某个工具插件在它之后才注册工具（例如 `dsh-plugin-beyond-simulator` 的 `qxqy_*` 工具），匹配 0 个工具的组会被丢弃，之后那些工具就再也不受 `close` 约束。现在监听 `tools/change` 自动重算分组与 hidden 名单；hidden 不变时不重建 restriction，避免自激循环。
+- 自测新增「工具晚注册后重算分组」场景。
+
 ## 1.1.2 — 2026-12-13
 
 - **适配 DSH 0.3.0**：`ctx.tools.definitions()` 在新版本里改名为 `ctx.tools.getAll()`。旧调用会抛错，被 `install()` 的 try/catch 捕获后静默跳过——结果是插件加载正常、`tool_groups` 能调，但**没有任何会话被管理**，全局 `close` 全部失效。

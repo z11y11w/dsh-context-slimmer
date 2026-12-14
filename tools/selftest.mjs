@@ -82,7 +82,7 @@ function makeWorld(options = {}) {
     },
   }
 
-  return { ctx, tools, agents, logs, registered, restrictions }
+  return { ctx, tools, agents, logs, registered, restrictions, toolsList }
 }
 
 const makeAgent = (id, options = {}) => ({
@@ -261,6 +261,21 @@ await scenario('0.2.x 的 definitions() 兼容', { legacyLister: true, groups: [
   await world.ctx.__emit('agent/created', { agent })
   check('产生了 restriction', world.restrictions.length > 0, `count=${world.restrictions.length}`)
   check('浏览器工具被收起', denyOf(world.restrictions).includes('dsh_browser_open'), sorted(denyOf(world.restrictions)))
+})
+
+// ── 12. tools/change 后重算分组（晚注册的工具也能被收起）───────────────────
+await scenario('工具晚注册后重算分组', { groups: [{ name: 'qxqy', patterns: ['qxqy_*'] }] }, async (world) => {
+  const agent = makeAgent('main-8', { tools: world.tools })
+  await world.ctx.__emit('agent/created', { agent })
+  check('初始 qxqy 组被丢弃（没有 restriction）', world.restrictions.length === 0, `count=${world.restrictions.length}`)
+
+  world.toolsList.push('qxqy_studio_get', 'qxqy_studio_play')
+  await world.ctx.__emit('tools/change', {})
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const deny = denyOf(world.restrictions)
+  check('重算后 qxqy 工具被收起', deny.includes('qxqy_studio_get') && deny.includes('qxqy_studio_play'), sorted(deny))
+  world.toolsList.pop()
+  world.toolsList.pop()
 })
 
 // ── 收尾 ─────────────────────────────────────────────────────────────────

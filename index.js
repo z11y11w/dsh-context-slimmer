@@ -348,15 +348,52 @@ export function apply(ctx, config) {
     return [...hidden]
   }
 
-  /** 重算并替换这个 agent 的 restriction。 */
+  /**
+   * 重算并替换这个 agent 的 restriction。
+   * hidden 不变时不重建——restrict() 会触发 tools/change，重建就会自激循环。
+   */
   function reapply(agent, state) {
+    const hidden = computeHidden(agent, state)
+    const same = hidden.length === state.hidden.length && hidden.every(name => state.hidden.includes(name))
+    if (same) {
+      state.hidden = hidden
+      return hidden
+    }
     try { state.dispose?.() } catch { /* ignore */ }
     state.dispose = undefined
-    const hidden = computeHidden(agent, state)
     state.hidden = hidden
     if (hidden.length === 0) return hidden
     state.dispose = agent.ctx.tools.restrict({ deny: hidden })
     return hidden
+  }
+
+  /**
+   * 工具注册表变了（插件晚加载、工具晚注册）之后重算分组与隐藏名单。
+   * 不重算的话，slimmer 早于某个工具插件加载时会把它整组丢掉（匹配 0 个），
+   * 之后那些工具就一直可见——qxqy 就是这么漏掉的。
+   */
+  function refreshAll() {
+    for (const [agent, state] of states) {
+      try {
+        const tools = agent.ctx?.tools
+        if (!tools || typeof tools.restrict !== 'function' || !hasToolLister(tools)) continue
+        const resolved = resolveGroups(tools)
+        state.groups = resolved.groups.filter(group => group.tools.length > 0)
+        state.allToolNames = resolved.allToolNames
+        reapply(agent, state)
+      } catch (error) {
+        warn(`${agent.id}: 工具变化后重算失败：${safeMessage(error)}`)
+      }
+    }
+  }
+
+  let refreshTimer
+  function scheduleRefresh() {
+    if (refreshTimer !== undefined) return
+    refreshTimer = setTimeout(() => {
+      refreshTimer = undefined
+      refreshAll()
+    }, 0)
   }
 
   function install(agent) {
@@ -565,8 +602,13 @@ export function apply(ctx, config) {
 
   ctx.on('agent/created', ({ agent }) => { install(agent) })
   ctx.on('agent/disposed', ({ agent }) => { release(agent) })
+  ctx.on('tools/change', () => { scheduleRefresh() }, { global: true })
 
   ctx.effect(() => () => {
+    if (refreshTimer !== undefined) {
+      clearTimeout(refreshTimer)
+      refreshTimer = undefined
+    }
     for (const state of states.values()) {
       try { state?.dispose?.() } catch { /* ignore */ }
     }
