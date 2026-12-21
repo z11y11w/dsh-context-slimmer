@@ -1,8 +1,8 @@
 # dsh-context-slimmer
 
-[![dsh.so install](https://cdn.dsh.so/badge/install/dsh-context-slimmer@0.2.2-rc.3.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge-install) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-context-slimmer.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge)
+[![dsh.so install](https://cdn.dsh.so/badge/install/dsh-context-slimmer@0.3.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge-install) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-context-slimmer.svg)](https://www.dsh.so/artifact/dsh-context-slimmer/?ref=badge)
 
-> **1.1.1**：三级配置（全局 / 工作区 / 窗口），窗口级选择落盘、重启后保留。已在真实 DSH 0.2.2-rc.3 环境验证。
+> **1.1.4**：三级配置（全局 / 工作区 / 窗口），窗口级选择落盘、重启后保留。兼容 DSH 0.2.x 与 0.3.x。
 
 你的 DSH 主代理每轮对话都要把手上几十个工具的说明书重新发一遍给模型——哪怕这一轮根本用不到浏览器、用不到任务看板。
 
@@ -19,6 +19,19 @@ Host-only bundle，没有构建步骤、没有运行时依赖、不联网。
 3. 确认插件行出现且为启用状态
 4. 重启 DSH
 5. **配置分组**（不配等于没装，见下一节）
+
+## 兼容性
+
+| 项 | 说明 |
+|---|---|
+| 声明范围（`package.json` → `engines.dsh`） | `>=0.2.2-rc.3 <0.4.0-0`（0.2.2-rc.3 起、0.4.0 之前） |
+| DSH 0.2.x | 使用 `ctx.tools.definitions()` |
+| DSH 0.3.x | 使用 `ctx.tools.getAll()`（0.3.0 起 `definitions()` 改名），代码自动检测，谁存在用谁 |
+| 工具注册变化 | 监听 `tools/change`，工具插件晚注册后重算并生效（1.1.3 起） |
+| dsh.so 的 L5 实测（历史版本） | `0.2.2-rc.3`、`0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.4`、`0.3.0-rc.1` |
+| 本机验证 | `0.3.0-rc.2`、`0.3.0-rc.4`（1.1.3 / 1.1.4） |
+
+dsh.so 的实测矩阵只显示真正测过的组合；没列出来的版本代表未实测，不代表不兼容。
 
 ## 配置
 
@@ -117,9 +130,9 @@ $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE tools\selftest.mjs
 ```
 
-期望最后一行是 `✅ 全部通过`。覆盖 10 个场景：分组收起、核心工具不动、子代理不动、`includeSubagents`、窗口级 open/close、三级合并、空配置、环境变量开关、匹配不到的组告警、补扫、disposed 回收。
+期望最后一行是 `✅ 全部通过`。覆盖场景：分组收起、核心工具不动、子代理不动、`includeSubagents`、窗口级 open/close、三级合并、空配置、环境变量开关、匹配不到的组告警、补扫、disposed 回收、0.2.x `definitions()` 兼容、工具晚注册后重算分组。
 
-源码里的 `dsh-*` 路径引用按 DSH **0.2.2-rc.3** 的随包源码核对过行号；换版本后行号可能漂移。
+源码里的 `dsh-*` 路径引用按 DSH **0.2.2-rc.3** 的随包源码核对过行号；DSH 0.3.0 起 `ctx.tools.definitions()` 改名为 `ctx.tools.getAll()`（代码已兼容两者）。换版本后行号可能漂移。
 
 ## 相关插件
 

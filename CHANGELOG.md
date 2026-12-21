@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 — 2026-12-21
+
+- 兼容性声明写准：`engines.dsh` 由 `>=0.2.2-rc.3` 收紧为 `>=0.2.2-rc.3 <0.4.0-0`。
+- README 增加「兼容性」一节：说明 DSH 0.2.x（`tools.definitions()`）/ 0.3.x（`tools.getAll()`）双兼容、`tools/change` 重算、dsh.so 的 L5 实测版本；旧版本号（1.1.1）与旧验证描述更新为 1.1.4 / 0.3.0-rc.4；dsh.so 安装徽章更新到 `0.3.0-rc.1`。
+
 ## 1.1.3 — 2026-12-15
 
 - **修复：工具晚注册后分组不重算**。slimmer 在会话建立/插件加载时按当时的工具表解析分组；如果某个工具插件在它之后才注册工具（例如 `dsh-plugin-beyond-simulator` 的 `qxqy_*` 工具），匹配 0 个工具的组会被丢弃，之后那些工具就再也不受 `close` 约束。现在监听 `tools/change` 自动重算分组与 hidden 名单；hidden 不变时不重建 restriction，避免自激循环。
