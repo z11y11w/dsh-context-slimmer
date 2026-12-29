@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6 — 2026-12-29
+
+- 确认兼容 DSH **0.4.0-rc.1**：`ctx.tools.getAll()`、`ctx.tools.restrict()`、`tools/change`、`agent/created`、Cordis `{ global: true }` 监听选项均保留；本机实测 `tool_groups list` 正常（收起 66 个工具）。
+- `engines.dsh` 放宽为 `>=0.2.2-rc.3 <0.5.0-0`；README 兼容性表更新（新增 DSH 0.4.x 与 0.4.0-rc.1 实测）。
+- 无代码改动。
+
 ## 1.1.5 — 2026-12-21
 
 - README 重写推广信息：新增「它解决什么问题」「前后对比」「安装」（补 `dsh plugin --profile web add github:...` 命令）、「反馈」「收录声明」（dsh-plugin.org 收录授权）；徽章版本不变。
